@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>guard-lens</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>guard-lens</h1>
+      <p class="subtitle">Client-side PII redaction, prompt-injection &amp; unicode-smuggling scanner</p>
+    </div>
+    <div class="controls">
+      <label class="btn" for="file-input">Load TXT / JSONL</label>
+      <input id="file-input" type="file" accept=".txt,.jsonl,.json" hidden />
+      <select id="preset-select" aria-label="Select sample preset">
+        <option value="mixed">Preset: Mixed Leaks &amp; Injection</option>
+        <option value="injection">Preset: System Prompt Extraction</option>
+        <option value="smuggling">Preset: Zero-Width Smuggling</option>
+        <option value="clean">Preset: Clean Prompt</option>
+      </select>
+    </div>
+  </header>
+
+  <section id="scorecard" class="scorecard"></section>
+
+  <section class="grid">
+    <div class="panel">
+      <div class="panel-title">Input Prompt / Context (Live Scan)</div>
+      <div class="panel-body">
+        <textarea id="prompt-input" rows="7" aria-label="Input text to scan"></textarea>
+        <div class="subhead">Highlighted Detections</div>
+        <div id="highlight-view" class="preview-box"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Redacted Safe Output &amp; Findings</div>
+      <div class="panel-body">
+        <div id="redacted-view" class="preview-box"></div>
+        <div class="subhead">Rule Breakdown</div>
+        <div id="findings-view"></div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
