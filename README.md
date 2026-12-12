@@ -4,7 +4,7 @@ Minimal, zero-backend browser workbench and Python CLI for PII redaction, prompt
 
 ## Live Demo
 
-https://<username>.github.io/guard-lens/
+https://alexhagaman.github.io/guard-lens/
 
 ## Local Preview
 
