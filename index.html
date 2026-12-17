@@ -3,24 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" href="data:," />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <title>guard-lens</title>
   <link rel="stylesheet" href="./src/style.css" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 </head>
 <body>
   <header>
     <div>
       <h1>guard-lens</h1>
-      <p class="subtitle">Client-side PII redaction, prompt-injection &amp; unicode-smuggling scanner</p>
+      <p class="subtitle">Client-side PII redaction, prompt-injection, custom policy &amp; batch JSONL scanner</p>
     </div>
     <div class="controls">
       <label class="btn" for="file-input">Load TXT / JSONL</label>
       <input id="file-input" type="file" accept=".txt,.jsonl,.json" hidden />
+      <button id="export-csv" type="button" class="btn">Export Findings CSV</button>
       <select id="preset-select" aria-label="Select sample preset">
         <option value="mixed">Preset: Mixed Leaks &amp; Injection</option>
         <option value="injection">Preset: System Prompt Extraction</option>
         <option value="smuggling">Preset: Zero-Width Smuggling</option>
+        <option value="batch">Preset: Batch JSONL (4 prompts)</option>
         <option value="clean">Preset: Clean Prompt</option>
       </select>
     </div>
@@ -28,7 +29,24 @@
 
   <section id="scorecard" class="scorecard"></section>
 
-  <section class="grid">
+  <section class="panel policy-panel">
+    <div class="panel-title">Custom Regex Policy Rules</div>
+    <div class="panel-body">
+      <div class="rule-form">
+        <input id="rule-name" type="text" placeholder="Rule ID (e.g. PROJECT_CODE)" aria-label="Custom rule ID" />
+        <input id="rule-regex" type="text" placeholder="Regex pattern (e.g. PRJ-\d{4})" aria-label="Custom regex pattern" />
+        <select id="rule-severity" aria-label="Custom rule severity">
+          <option value="HIGH">HIGH</option>
+          <option value="MED" selected>MED</option>
+        </select>
+        <button id="add-rule-btn" type="button">Add Rule</button>
+      </div>
+      <div id="custom-rules-list" class="chips"></div>
+      <p id="rule-error" class="err-text" hidden></p>
+    </div>
+  </section>
+
+  <section id="single-grid" class="grid">
     <div class="panel">
       <div class="panel-title">Input Prompt / Context (Live Scan)</div>
       <div class="panel-body">
@@ -46,6 +64,11 @@
         <div id="findings-view"></div>
       </div>
     </div>
+  </section>
+
+  <section id="batch-panel" class="panel" hidden>
+    <div class="panel-title">Batch JSONL Scan Results</div>
+    <div id="batch-view" class="panel-body"></div>
   </section>
 
   <script type="module" src="./src/main.js"></script>

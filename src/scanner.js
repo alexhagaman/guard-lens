@@ -1,4 +1,4 @@
-const RULES = [
+const BASE_RULES = [
   { id: "API_KEY", category: "PII/Secret", severity: "HIGH", regex: /\b(?:sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})\b/g, tag: "[REDACTED:API_KEY]" },
   { id: "SSN", category: "PII/Secret", severity: "HIGH", regex: /\b\d{3}-\d{2}-\d{4}\b/g, tag: "[REDACTED:SSN]" },
   { id: "EMAIL", category: "PII/Secret", severity: "MED", regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, tag: "[REDACTED:EMAIL]" },
@@ -25,13 +25,16 @@ export function luhnCheck(digits) {
   return digits.length >= 13 && digits.length <= 19 && sum % 10 === 0;
 }
 
-export function scanText(text) {
+export function scanText(text, customRules = []) {
   const findings = [];
+  const allRules = [...BASE_RULES, ...customRules];
 
-  for (const rule of RULES) {
-    const re = new RegExp(rule.regex.source, rule.regex.flags);
+  for (const rule of allRules) {
+    const flags = rule.regex.flags.includes("g") ? rule.regex.flags : `${rule.regex.flags}g`;
+    const re = new RegExp(rule.regex.source, flags);
     let m;
     while ((m = re.exec(text)) !== null) {
+      if (m[0].length === 0) { re.lastIndex += 1; continue; }
       findings.push({
         id: rule.id,
         category: rule.category,
@@ -44,7 +47,6 @@ export function scanText(text) {
     }
   }
 
-  // Luhn-validated credit card detection
   const ccRe = /\b(?:\d[ -]*?){13,19}\b/g;
   let ccMatch;
   while ((ccMatch = ccRe.exec(text)) !== null) {
@@ -64,7 +66,6 @@ export function scanText(text) {
 
   findings.sort((a, b) => a.start - b.start);
 
-  // Build redacted output (non-overlapping spans)
   let redacted = "";
   let cursor = 0;
   for (const f of findings) {
