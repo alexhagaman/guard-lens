@@ -16,6 +16,14 @@
 body { margin: 2rem auto; max-width: 1120px; padding: 0 1rem; background: var(--bg); color: var(--text); line-height: 1.45; }
 body.dragover { outline: 2px dashed var(--gold); outline-offset: -8px; }
 
+.back-nav {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  font-size: 0.78rem; margin-bottom: 0.85rem; padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.back-nav a { color: var(--muted); text-decoration: none; transition: color 120ms ease; }
+.back-nav a:hover { color: var(--gold); }
+
 header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
 h1 { margin: 0; font-size: 1.4rem; color: #FFFFFF; letter-spacing: -0.02em; }
 .subtitle { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.9rem; }

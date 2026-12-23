@@ -20,3 +20,8 @@ jobs:
         run: black . --check
       - name: Run unit tests
         run: pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run JS unit tests
+        run: node --test tests/*.test.mjs
