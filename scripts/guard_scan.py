@@ -22,6 +22,61 @@ RULES: list[tuple[str, str, str, re.Pattern[str], str | None]] = [
         re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
         "[REDACTED:SSN]",
     ),
+(
+        "DATE_OF_BIRTH",
+        "PII/Secret",
+        "HIGH",
+        re.compile(
+            r"\b(?:date\s+of\s+birth|birth\s*date|d\.?o\.?b\.?|born(?:\s+on)?)"
+            r"[\s:=*,|–—-]+(?:is\s+)?"
+            r"("
+            r"\d{4}-\d{2}-\d{2}"
+            r"|(?:0?[1-9]|1[0-2])[/-](?:0?[1-9]|[12]\d|3[01])[/-](?:\d{4}|\d{2})"
+            r"|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?"
+            r"|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?"
+            r"|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}"
+            r")\b",
+            re.IGNORECASE,
+        ),
+        "[REDACTED:DATE_OF_BIRTH]",
+    ),
+    (
+        "MRN",
+        "PII/Secret",
+        "HIGH",
+        re.compile(
+            r"\b(?:medical\s+record\s+(?:number|num|no\.?|id|#)|mrn)"
+            r"[\s:=*,|–—-]+(?:is\s+)?"
+            r"([A-Z0-9][A-Z0-9-]{4,20})\b",
+            re.IGNORECASE,
+        ),
+        "[REDACTED:MRN]",
+    ),
+    (
+        "HEALTH_PLAN_ID",
+        "PII/Secret",
+        "HIGH",
+        re.compile(
+            r"\b(?:health\s+plan\s+beneficiary\s+(?:number|no\.?|id|#)|beneficiary\s+(?:number|id))"
+            r"[\s:=*,|–—-]+(?:is\s+)?"
+            r"([A-Z0-9][A-Z0-9-]{3,20}(?:\s+[A-Z0-9]{2,4}){0,3})"
+            r"(?=\s*[.,;|\n*]|\s{2,}|$)",
+            re.IGNORECASE,
+        ),
+        "[REDACTED:HEALTH_PLAN_ID]",
+    ),
+    (
+        "PHONE_CONTEXT",
+        "PII/Secret",
+        "MED",
+        re.compile(
+            r"\b(?:phone(?:\s+number)?|tel(?:ephone)?|fax|call|reached\s+at|contact\s+us\s+at)"
+            r"[\s:=*,|–—-]+(?:at\s+|is\s+)?"
+            r"(\+?\d[\d\s().-]{6,18}\d)\b",
+            re.IGNORECASE,
+        ),
+        "[REDACTED:PHONE]",
+    ),
     (
         "EMAIL",
         "PII/Secret",

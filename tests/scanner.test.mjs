@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -118,4 +118,29 @@ describe("scanText", () => {
       "Track [REDACTED:PROJECT_CODE] and [REDACTED:PROJECT_CODE]."
     );
   });
+});
+
+test("detects markdown-formatted DOB, MRN, health plan ID, and international phone", () => {
+  const cases = [
+    ["**Date of Birth:** 1971-07-24", "DATE_OF_BIRTH"],
+    ["| Date of Birth       | 1973-04-11 |", "DATE_OF_BIRTH"],
+    ["keep your date of birth, 2002-12-24, on file", "DATE_OF_BIRTH"],
+    ["**Medical Record Number:** M-24-000357", "MRN"],
+    ["**Health Plan Beneficiary Number:** 5RT3-YG7-HK21", "HEALTH_PLAN_ID"],
+    ["beneficiary number is 7345 891 206 KJ.", "HEALTH_PLAN_ID"],
+    ["Phone Number: 0121 654 7392", "PHONE_CONTEXT"],
+    ["contact us at +374 60 85 46 71 or email", "PHONE_CONTEXT"],
+  ];
+
+  for (const [text, expectedId] of cases) {
+    const ids = new Set(scanText(text).findings.map((f) => f.id));
+    assert.ok(ids.has(expectedId), `Expected ${expectedId} in [${[...ids]}] for ${text}`);
+  }
+});
+
+test("markdown table padding does not trigger catastrophic backtracking", () => {
+  const padded = "| Date of Birth " + " ".repeat(400) + "| not-a-date |";
+  const t0 = performance.now();
+  scanText(padded);
+  assert.ok(performance.now() - t0 < 50);
 });
